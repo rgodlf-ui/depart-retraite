@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon départ en retraite</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Retraite">
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--ink:#141a26;--mut:#626b7c;--line:#e4e7ee;--acc:#1f4fd8;--hero:#14213d;--cp:#1f4fd8;--cpb:#e5ecfd;--rc:#9a4b00;--rcb:#fdefdd;--ok:#1d7a46}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0d12;--card:#171a22;--ink:#eef0f5;--mut:#98a0b1;--line:#2a2f3b;--acc:#7ea2ff;--hero:#1b2a52;--cp:#9db8ff;--cpb:#1d2a4d;--rc:#ffb866;--rcb:#3d2a12;--ok:#5fd394}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0 auto;max-width:520px;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif;padding:16px 16px 96px;font-variant-numeric:tabular-nums}
+h1{font-size:24px;margin:4px 0 14px;letter-spacing:-.02em}h2{font-size:17px;margin:24px 2px 8px}.sm{font-size:13px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+input[type=number]{width:92px;text-align:right}input[type=text]{width:84px;text-align:center}input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--ok)}
+#res{background:var(--hero);color:#fff;border-radius:22px;padding:20px}#date{font-size:30px;line-height:1.15;font-weight:750;margin:6px 0 10px;letter-spacing:-.02em}#res .o{opacity:.75;font-size:14px}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line);margin:6px 0 10px}.bar i{display:block;height:100%}
+.key{display:flex;justify-content:space-between;gap:8px;padding:4px 0}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.next{margin-top:8px;font-size:18px;font-weight:650}
+.pill{display:inline-block;border-radius:20px;padding:3px 10px;font-size:13px;font-weight:650;white-space:nowrap}.pill.cp{background:var(--cpb);color:var(--cp)}.pill.fe{background:#fde4e4;color:#a11d1d;white-space:normal;margin:3px 0}.pill.rc{background:var(--rcb);color:var(--rc)}
+details.mo{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;padding:0 14px}
+details.mo>summary{list-style:none;padding:13px 0;font-weight:700;text-transform:capitalize}details.mo>summary::-webkit-details-marker{display:none}
+details.mo>summary span{float:right;font-weight:400;text-transform:none}
+.wk{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.wk>div{flex:1;min-width:0}.wk>.what{flex:none;text-align:right;display:flex;flex-direction:column;gap:4px}
+.wk.done .t{text-decoration:line-through;color:var(--mut)}.t{font-weight:600}
+button{font:600 15px -apple-system,system-ui,sans-serif;cursor:pointer}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#fff}@media(prefers-color-scheme:dark){.btn.go{color:#0b0d12}}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.tiles>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}.tiles strong{display:block;font-size:26px}.tiles .mois{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-weight:650;font-size:15px}.cnt{position:sticky;top:0;z-index:2;background:var(--bg);padding:4px 0 8px}.cnt .tiles{margin-top:0}
+.modes,.mnav{display:flex;gap:8px;margin:8px 0;align-items:center}.modes button{min-height:46px;flex:1;padding:11px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.modes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mnav strong{flex:1;text-align:center;text-transform:capitalize;font-size:18px}.mnav button{width:48px;padding:10px 0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--acc);font-size:20px}.mnav button:disabled{opacity:.3}
+.grid{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.grid span{text-align:center;font-size:12px;color:var(--mut)}
+.day{aspect-ratio:1/1.1;border-radius:10px;border:2px solid transparent;background:var(--card);color:var(--ink);padding:0;font:600 15px -apple-system,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.day small{font-size:9px;line-height:1.1;min-height:10px}.day.we{color:var(--mut)}.day.fe{background:#fde4e4;color:#a11d1d}.day.pc{border:2px dashed var(--cp)}.day.pr{border:2px dashed var(--rc)}.day.cp{background:var(--cp);border:2px solid var(--cp);color:var(--bg)}.day.rc{background:var(--rc);border:2px solid var(--rc);color:var(--bg)}
+.btn{width:100%;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card);color:var(--acc);margin-top:12px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:15px 2px 20px}nav button[aria-selected=true]{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+details.adv>summary{padding:14px 2px;color:var(--acc);font-weight:600}
+.rule label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0}.rule{padding:8px 0;border-bottom:1px solid var(--line)}.rule:last-child{border:0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tiles>button{display:block;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;min-width:0}.tiles>button>span{display:block}.tiles>button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.tiles>button[aria-pressed=true]>span:first-child::before{content:"✓ ";font-weight:700}
+</style></head><body>
+<section id="t0">
+<h1>Mon départ en retraite</h1>
+<div id="res" aria-live="polite"><div class="o">Dernier départ en vacances</div><div id="date"></div><div class="o" id="sub"></div></div>
+<h2>Mes scénarios</h2><p id="save" class="sm" role="status" style="font-weight:600"></p><div class="card" id="scen"></div>
+<div class="modes"><input type="text" id="sname" maxlength="30" placeholder="Nom du scénario" aria-label="Nom du scénario" style="flex:1;min-width:0;width:auto;text-align:left"></div>
+<div class="modes"><button type="button" id="snew">Nouveau scénario vierge</button><button type="button" id="sren">Renommer</button></div>
+<p class="sm" id="smsg" role="status">Le scénario coché est celui que vous modifiez. Tout est enregistré automatiquement.</p>
+<div class="tiles" id="count"></div>
+<div id="autohome"><h2>Mon avancement</h2><div class="card" id="adv"></div>
+<h2>Ce que je pose</h2><div class="card" id="tot"></div><p class="sm" id="warn"></p>
+<button class="btn go xl" type="button">Créer le fichier Excel</button><p class="sm msg" role="status"></p>
+<h2 id="nexth">Prochaine semaine à poser</h2><div class="card" id="next"></div>
+<h2>Année par année</h2><div class="card" id="years"></div>
+</div>
+<p class="sm">Simulation à faire valider par les RH (bonus, RTT et congés générés pendant l'absence).</p>
+</section>
+<section id="t1" hidden>
+<h1>Mon planning</h1><p class="sm">Cochez une semaine quand elle est posée. <span id="prog"></span></p>
+<button class="btn go xl" type="button">Créer le fichier Excel</button><p class="sm msg" role="status"></p><div id="plan"></div><button class="btn" id="copy" type="button">Copier le tableau pour Excel</button>
+</section>
+<section id="t3" hidden>
+<h1>Calendrier</h1>
+<div class="cnt" aria-live="polite"><div class="tiles" id="rest" role="group" aria-label="Ce que je pose : touchez un carré"></div></div>
+<p id="calbonus" role="status" style="color:var(--ok);font-weight:600;margin:4px 0"></p>
+<div class="mnav"><button type="button" id="prev" aria-label="Mois précédent">‹</button><strong id="mname"></strong><button type="button" id="next_m" aria-label="Mois suivant">›</button></div>
+<div class="grid" id="cal"></div>
+<p class="sm" id="calmsg" role="status"></p>
+<h2>Remplir le mois</h2>
+<div class="modes"><button type="button" data-f="1-15">Du 1 au 15</button><button type="button" data-f="16-31">Du 16 à la fin</button></div>
+<div class="modes"><button type="button" data-f="1-31">Mois entier</button><button type="button" id="clear">Effacer le mois</button></div>
+<button class="btn go" style="width:100%;margin:8px 0" type="button" id="opti">Vérifier mon optimisation</button><div id="optires" role="status"></div>
+<div id="autobox"><h2>Remplissage automatique</h2><p class="sm">Pose les jours conseillés (cases en pointillés).</p>
+<button class="btn go" type="button" id="fill">Ce mois</button>
+<button class="btn go" type="button" id="fillall">Tout le plan</button>
+</div>
+<h2>Mode d'emploi</h2>
+<p class="sm">Touchez un jour, ou glissez le doigt sur plusieurs jours, pour les poser. Recommencez sur des jours posés pour les enlever. En glissant, les week-ends et les fériés sont sautés. Les fériés sont en rouge. Pour faire défiler la page, glissez en dehors du calendrier.</p>
+<p class="sm">Remplir le mois, choix automatique : récup les semaines avec férié, congé sur les autres. Le congé reste prioritaire tant qu'un bonus n'est pas acquis. Le remplissage s'arrête quand un compteur est vide.</p>
+</section>
+<section id="t2" hidden>
+<h1>Réglages</h1>
+<h2>Ma retraite</h2><div class="card">
+<label class="row"><span>Date de la retraite</span><input type="date" id="ret" value=""></label>
+</div>
+<h2>Mes compteurs</h2><div class="card">
+<label class="row"><span>CET<br><span class="sm">en jours</span></span><input type="number" id="cp" value="0" inputmode="decimal"></label>
+<label class="row"><span>Dont congés 2028 compris dans le CET<br><span class="sm">en jours</span></span><input type="number" id="d28" value="0" inputmode="decimal"></label>
+<label class="row"><span>Congés annuels 2028<br><span class="sm">en plus du CET</span></span><input type="number" id="c28" value="0" inputmode="decimal"></label>
+<label class="row"><span>Congés générés en 2029<br><span class="sm">en jours</span></span><input type="number" id="c29" value="0" inputmode="decimal"></label>
+<label class="row"><span>Jours d'ancienneté<br><span class="sm">total en jours avant la retraite</span></span><input type="number" id="anc" value="0" inputmode="decimal"></label>
+<label class="row"><span>Jours chômés<br><span class="sm">total en jours avant la retraite</span></span><input type="number" id="chm" value="0" inputmode="decimal"></label>
+<label class="row"><span>Jours de fractionnement<br><span class="sm">total en jours avant la retraite</span></span><input type="number" id="frc" value="0" inputmode="decimal"></label>
+<label class="row"><span>Récupération<br><span class="sm">en heures</span></span><input type="number" id="rh" value="0" inputmode="decimal"></label>
+<label class="row"><span>RTT<br><span class="sm">en jours de 12 h</span></span><input type="number" id="rtt" value="0" inputmode="decimal"></label>
+</div>
+<h2>Jours bonus</h2><p class="sm">À poser au plus tard le 31 décembre de la même année. Dates au format mois-jour.</p><div class="card" id="rules"></div>
+<h2>Jours bonus obtenus</h2><div class="card" id="sum"></div>
+<details class="adv"><summary>Durée des semaines (avancé)</summary><div class="card">
+<label class="row"><span>Jour de récup<br><span class="sm">en heures</span></span><input type="number" id="hj" value="12" inputmode="decimal"></label>
+<label class="row"><span>Semaine normale en récup<br><span class="sm">en heures</span></span><input type="number" id="sn" value="36" inputmode="decimal"></label>
+<label class="row"><span>Semaine avec férié en récup<br><span class="sm">en heures</span></span><input type="number" id="sf" value="24" inputmode="decimal"></label>
+<label class="row"><span>Semaine avec 2 fériés en récup<br><span class="sm">en heures</span></span><input type="number" id="s2" value="12" inputmode="decimal"></label>
+<label class="row"><span>Semaine avec 2 fériés en congé<br><span class="sm">en jours</span></span><input type="number" id="j2" value="2" inputmode="decimal"></label>
+<label class="row"><span>Semaine normale en congé<br><span class="sm">en jours</span></span><input type="number" id="jn" value="5" inputmode="decimal"></label>
+<label class="row"><span>Semaine avec férié en congé<br><span class="sm">en jours</span></span><input type="number" id="jf" value="4" inputmode="decimal"></label>
+</div></details>
+</section>
+<nav role="tablist"><button type="button" role="tab" data-t="0" aria-selected="true">Accueil</button><button type="button" role="tab" data-t="1" aria-selected="false">Planning</button><button type="button" role="tab" data-t="3" aria-selected="false">Calendrier</button><button type="button" role="tab" data-t="2" aria-selected="false">Réglages</button></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),KEY='retraite-v1';
+const RULES=[['h','Début d\'année','01-15','03-15',5,2],['e','Été','05-01','10-31',11,2],['d','Fin d\'année','11-15','12-31',5,1]];
+$('rules').innerHTML=RULES.map(([k,n,a,b,s,g])=>`<div class="rule"><label><strong>${n}</strong><input type="checkbox" id="${k}on" checked></label>
+<label>Du (mois-jour)<input type="text" size="6" id="${k}a" value="${a}"></label><label>Au<input type="text" size="6" id="${k}b" value="${b}"></label>
+<label>Jours de congé à poser<input type="number" id="${k}s" value="${s}"></label><label>Jours gagnés<input type="number" id="${k}g" value="${g}"></label></div>`).join('');
+const inputs=[...document.querySelectorAll('input')].filter(e=>e.id!='sname');
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(!s.v4){delete s.c28;delete s.c29}if(!s.v3)for(const k in s)if(/^[hed](on|a|b|s|g)$/.test(k))delete s[k];inputs.forEach(e=>{if(e.id in s)e.type=='checkbox'?e.checked=s[e.id]:e.value=s[e.id]})}catch(_){}
+const D=(y,m,d)=>new Date(Date.UTC(y,m-1,d)),add=(d,n)=>new Date(+d+n*864e5),iso=d=>d.toISOString().slice(0,10);
+function easter(y){const a=y%19,b=y/100|0,c=y%100,d=b/4|0,e=b%4,g=(8*b+13)/25|0,h=(19*a+b-d-g+15)%30,i=c/4|0,k=c%4,l=(32+2*e+2*i-h-k)%7,m=(a+11*h+19*l)/433|0,n=(h+l-7*m+90)/25|0;return D(y,n,(h+l-7*m+33*n+19)%32)}
+const HC={};function hol(y){return HC[y]||(HC[y]=new Set([D(y,1,1),add(easter(y),1),D(y,5,1),D(y,5,8),add(easter(y),39),add(easter(y),50),D(y,7,14),D(y,8,15),D(y,11,1),D(y,11,11),D(y,12,25)].map(iso)))}
+const nbHol=m=>[0,1,2,3,4].filter(i=>{const d=add(m,i);return hol(d.getUTCFullYear()).has(iso(d))}).length;
+const v=i=>Math.max(0,parseFloat($(i).value)||0);
+const extra=()=>v('anc')+v('chm')+v('frc');
+function solve(){
+ const ret=new Date($('ret').value+'T00:00Z');if(isNaN(ret))return null;
+ let last=add(ret,-1);last=add(last,-((last.getUTCDay()+6)%7));
+ const cp=v('cp')+v('c28')+extra(),rh=v('rh')+12*v('rtt'),hj=v('hj'),sn=v('sn'),sf=v('sf'),jn=v('jn'),jf=v('jf');
+ if(!(hj&&sn&&sf&&jn&&jf))return null;
+ const all=[];for(let i=0;i<300;i++){const m=add(last,-7*i),c=nbHol(m),f=c>0;all.push({m,f,j:c>1?v('j2'):f?jf:jn,h:c>1?v('s2'):f?sf:sn})}
+ const rules=RULES.filter(r=>$(r[0]+'on').checked).map(([k,n])=>({n,a:$(k+'a').value,b:$(k+'b').value,s:v(k+'s'),g:v(k+'g')}));
+ for(let N=300;N>0;N--){
+  const W=all.slice(0,N),tot=W.reduce((s,w)=>s+w.j,0);
+  const acq=v('c29');
+  if(tot>cp+acq+rh/Math.min(sn/jn,sf/jf)+4*rules.reduce((t,r)=>t+r.g,0)+jn)continue;
+  const inst=[];
+  for(const r of rules){const by={};W.forEach((w,i)=>{const a=iso(w.m),b=iso(add(w.m,4));if(a.slice(0,4)==b.slice(0,4)&&a.slice(5)>=r.a&&b.slice(5)<=r.b)(by[a.slice(0,4)]=by[a.slice(0,4)]||[]).push(i)});
+   for(const y in by){const c=by[y].sort((x,z)=>W[x].f-W[z].f||z-x);let s=0,p=[];for(const i of c){if(s>=r.s)break;p.push(i);s+=W[i].j}if(s>=r.s&&p.length)inst.push({n:r.n+' '+y,y,p,g:r.g})}}
+  const K=Math.min(inst.length,10);let best=null;
+  for(let mask=(1<<K)-1;mask>=0;mask--){
+   const res=new Set(),got=[];inst.slice(0,K).forEach((t,i)=>{if(mask>>i&1){t.p.forEach(x=>res.add(x));got.push(t)}});
+   const use=new Set(),keep=new Set(),cap={};let ok=true;
+   for(const t of [...got].sort((a,b)=>Math.min(...a.p)-Math.min(...b.p))){let g=t.g;const lim=Math.min(...t.p);
+    const c=[...Array(lim).keys()].filter(i=>!res.has(i)&&iso(W[i].m).slice(0,4)==t.y).sort((a,b)=>use.has(b)-use.has(a)||W[a].f-W[b].f||a-b);
+    for(const i of c){if(g<=0)break;const have=cap[i]??W[i].j,take=Math.min(have,g);if(take>0){cap[i]=have-take;g-=take;use.add(i)}}
+    if(g>0){ok=false;break}}
+   if(!ok)continue;
+   let a28=v('c28')+extra()+Math.min(v('d28'),v('cp'));for(const i of [...Array(N).keys()].filter(i=>iso(W[i].m)<'2029').sort((a,b)=>W[a].f-W[b].f||a-b)){if(a28<=0)break;const have=cap[i]??W[i].j,take=Math.min(have,a28);if(take>0){cap[i]=have-take;a28-=take;keep.add(i)}}
+   let h=rh;const type=Array(N).fill('cp');
+   const order=[...Array(N).keys()].filter(i=>!res.has(i)&&!use.has(i)&&!keep.has(i)).sort((a,b)=>W[b].f-W[a].f||b-a);
+   for(let q=0;q<4;q++){h=rh;type.fill('cp');const libre=new Set(order.filter(i=>W[i].f).slice(0,q));
+   for(const i of order)if(!libre.has(i)&&h>=W[i].h){type[i]='rc';h-=W[i].h}
+   const need=W.reduce((s,w,i)=>s+(type[i]=='cp'?w.j:0),0),bonus=got.reduce((s,t)=>s+t.g,0),dispo=cp+acq+bonus;
+   let mix=0;const def=need-dispo;
+   if(def>0)continue;
+   const left=Math.max(0,dispo-need),lh=h-mix*hj;
+   const score=left+lh/hj*(jn*hj/sn);
+   if(!best||score>best.score)best={N,W,type:[...type],res,use,a28,got,bonus,acq,left,lh,mix,def,score}}
+  }
+  if(best)return best;
+ }
+ return null}
+const fmt=(d,o)=>d.toLocaleDateString('fr-FR',Object.assign({timeZone:'UTC'},o)),sh=d=>fmt(d,{day:'numeric',month:'short',year:'numeric'});
+const n=x=>(Math.round(x*10)/10).toLocaleString('fr-FR');
+let optiSig='',PLAN={},DISPO=null,mode='cp',month=null,posed={};try{posed=JSON.parse(localStorage.getItem(KEY+'-jours')||'{}')}catch(_){}
+const keep=()=>{try{localStorage.setItem(KEY+'-jours',JSON.stringify(posed))}catch(_){}sync()};
+const limits=()=>[D(2028,1,1),D(2030,12,1)];
+function earned(){const out=[];for(const[k,name]of RULES){if(!$(k+'on').checked)continue;const a=$(k+'a').value,b=$(k+'b').value,by={};
+ for(const d in posed)if(posed[d]=='cp'&&d.slice(5)>=a&&d.slice(5)<=b)by[d.slice(0,4)]=(by[d.slice(0,4)]||0)+1;
+ for(const y in by)if(by[y]>=v(k+'s'))out.push({n:name+' '+y,g:v(k+'g')})}return out}
+function drawCal(){
+ if(!DISPO)return;const[min,max]=limits();if(!month)month=new Date(DISPO.first.slice(0,7)+'-01T00:00Z');if(month<min)month=min;if(month>max)month=max;
+ const vals=Object.values(posed),c=vals.filter(x=>x=='cp').length,h=vals.filter(x=>x=='rc').length*DISPO.hj;
+ const auto=!SC||SC.active=='s1',bons=earned(),plus=bons.reduce((t,b)=>t+b.g,0);
+ $('rest').innerHTML=`<button type="button" data-m="cp" aria-pressed="${mode=='cp'}"><span class="sm">Congés restants</span><strong style="color:var(--cp)">${n(DISPO.cp+plus-c)}</strong><span class="sm">jours · ${n(c)} posé${c>1?'s':''}</span></button><button type="button" data-m="rc" aria-pressed="${mode=='rc'}"><span class="sm">Récup / RTT restantes</span><strong style="color:var(--rc)">${n(DISPO.h-h)}</strong><span class="sm">heures · ${n(h)} posées</span></button>`;
+ $('calbonus').textContent=bons.map(b=>`✓ Bonus ${b.n} : +${n(b.g)} j`).join(' · ');
+ $('mname').textContent=fmt(month,{month:'long',year:'numeric'});$('prev').disabled=month<=min;$('next_m').disabled=month>=max;
+ let html=['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')+'<span></span>'.repeat((month.getUTCDay()+6)%7);
+ for(let x=month;x.getUTCMonth()==month.getUTCMonth();x=add(x,1)){const k=iso(x),we=x.getUTCDay()%6==0,fe=hol(x.getUTCFullYear()).has(k),p=posed[k];
+  const cls=p?p:fe?'fe':auto&&PLAN[k]=='cp'?'pc':auto&&PLAN[k]=='rc'?'pr':we?'we':'';
+  const lab=p=='cp'?'congé':p=='rc'?'récup':fe?'férié':'';
+  html+=`<button type="button" class="day ${cls}" data-d="${k}" aria-pressed="${!!p}" aria-label="${fmt(x,{weekday:'long',day:'numeric',month:'long'})} ${lab}">${x.getUTCDate()}<small>${lab}</small></button>`}
+ $('cal').innerHTML=html;if(optiSig&&optiSig!=JSON.stringify(posed)){optiSig='';$('optires').textContent=''}$('autobox').hidden=!auto}
+let drag=null;
+const dayAt=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('#cal [data-d]')?.dataset.d;
+function paint(a,b){
+ const[x,y]=a<b?[a,b]:[b,a],many=a!=b;posed={...drag.before};
+ for(let d=new Date(x+'T00:00Z');iso(d)<=y;d=add(d,1)){const k=iso(d),we=d.getUTCDay()%6==0;
+  if(drag.erase){delete posed[k];continue}
+  if(posed[k]||hol(d.getUTCFullYear()).has(k)){if(!many&&!posed[k])$('calmsg').textContent='Jour férié : rien à poser.';continue}
+  if(we&&(many||mode=='cp')){if(!many)$('calmsg').textContent='Les congés se posent du lundi au vendredi.';continue}
+  posed[k]=mode}
+ drawCal()}
+$('cal').addEventListener('pointerdown',e=>{const k=dayAt(e);if(!k||e.button)return;e.preventDefault();$('calmsg').textContent='';
+ drag={start:k,last:k,erase:!!posed[k],before:{...posed}};try{$('cal').setPointerCapture(e.pointerId)}catch(_){}paint(k,k)});
+$('cal').addEventListener('pointermove',e=>{if(!drag)return;const k=dayAt(e);if(!k||k==drag.last)return;drag.last=k;$('calmsg').textContent='';paint(drag.start,k)});
+for(const t of['pointerup','pointercancel'])$('cal').addEventListener(t,()=>{if(!drag)return;drag=null;keep()});
+$('cal').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||e.detail)return;const k=b.dataset.d;drag={erase:!!posed[k],before:{...posed}};paint(k,k);drag=null;keep()});
+$('rest').addEventListener('click',e=>{const m=e.target.closest('button')?.dataset.m;if(!m)return;mode=m;$('rest').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m))});
+for(const[id,d]of[['prev',-1],['next_m',1]])$(id).addEventListener('click',()=>{month=D(month.getUTCFullYear(),month.getUTCMonth()+1+d,1);$('calmsg').textContent='';drawCal()});
+const inMonth=k=>k.slice(0,7)==iso(month).slice(0,7);
+$('fill').addEventListener('click',()=>{let c=0;for(const k in PLAN)if(inMonth(k)&&!posed[k]){posed[k]=PLAN[k];c++}keep();drawCal();$('calmsg').textContent=c?`${c} jour(s) posé(s).`:'Aucun jour conseillé à ajouter ce mois-ci.'});
+$('fillall').addEventListener('click',()=>{let c=0;for(const k in PLAN)if(!posed[k]){posed[k]=PLAN[k];c++}keep();drawCal();$('calmsg').textContent=c?`${c} jour(s) posé(s) sur tout le plan.`:'Tout le plan est déjà posé.'});
+function left(t,k){const count=(t,f=()=>true)=>Object.keys(posed).filter(k=>posed[k]==t&&f(k)).length;
+ if(t=='rc')return Math.max(0,Math.floor((DISPO.h-count('rc')*DISPO.hj)/DISPO.hj));
+ let r=DISPO.cp+earned().reduce((s,x)=>s+x.g,0)-count('cp');
+ if(k<'2029')r=Math.min(r,DISPO.cp+earned().reduce((s,x)=>s+x.g,0)-v('c29')-count('cp',x=>x<'2029'));return Math.max(0,Math.floor(r))}
+function fixPlan(){
+ const ret=$('ret').value,before={...posed};for(const k in posed)if(k>=ret)delete posed[k];
+ const info=m=>{const mon=new Date(m+'T00:00Z'),days=[0,1,2,3,4].map(i=>iso(add(mon,i))),old=days.filter(k=>posed[k]),h=nbHol(mon);
+  const max=t=>t=='cp'?(h>1?v('j2'):h?v('jf'):v('jn')):Math.round((h>1?v('s2'):h?v('sf'):v('sn'))/v('hj'));
+  const free=days.filter(k=>k<ret&&!hol(+k.slice(0,4)).has(k)),nc=old.filter(k=>posed[k]=='cp').length;
+  const t=old.length&&nc*2>=old.length?'cp':'rc';return{days,old,h,max,free,t,over:old.length-max(t)}};
+ const weeks=[...new Set(Object.keys(posed).filter(k=>new Date(k+'T00:00Z').getUTCDay()%6).map(k=>{const x=new Date(k+'T00:00Z');return iso(add(x,-((x.getUTCDay()+6)%7)))}))].sort();
+ weeks.sort((a,b)=>info(b).over-info(a).over);
+ for(const m of weeks){const w=info(m),orig=Object.fromEntries(w.old.map(k=>[k,posed[k]]));
+  const keepsBonus=RULES.every(([r])=>{if(!$(r+'on').checked)return true;const lo=$(r+'a').value,hi=$(r+'b').value;
+   return w.old.every(k=>{if(orig[k]!='cp'||k.slice(5)<lo||k.slice(5)>hi)return true;const y=k.slice(0,4),inP=x=>x.slice(0,4)==y&&x.slice(5)>=lo&&x.slice(5)<=hi;
+    return Object.keys(posed).filter(x=>posed[x]=='cp'&&inP(x)).length-w.old.filter(x=>orig[x]=='cp'&&inP(x)).length>=v(r+'s')})});
+  for(const k of w.old)delete posed[k];
+  let order=w.t=='cp'?['cp','rc']:['rc','cp'];if(w.h&&keepsBonus)order=['rc','cp'];
+  const want=t=>Math.max(0,Math.min(w.max(t),w.free.length));
+  const t=order.find(t=>want(t)&&left(t,w.days[0])>=want(t))||(left(w.t,w.days[0])>0?w.t:null);
+  if(!t){Object.assign(posed,orig);continue}
+  const nb=Math.min(want(t),left(t,w.days[0]));
+  if(nb<Math.min(w.old.length,want(t))){Object.assign(posed,orig);continue}
+  const pick=[...w.free].sort((a,b)=>!orig[a]-!orig[b]||(a<b?-1:1)).slice(0,nb);for(const k of pick)posed[k]=t}
+ let changed=0;for(const k of new Set([...Object.keys(before),...Object.keys(posed)]))if(before[k]!=posed[k])changed++;
+ return{changed,before}}
+function fillRange(a,b){
+ const ret=$('ret').value,weeks=new Map(),added={cp:0,rc:0};let short=false;
+ for(let x=month;x.getUTCMonth()==month.getUTCMonth();x=add(x,1)){const d=x.getUTCDate(),k=iso(x),wd=(x.getUTCDay()+6)%7;
+  if(d<a||d>b||wd>4||k>=ret||posed[k]||hol(x.getUTCFullYear()).has(k))continue;
+  const m=iso(add(x,-wd));if(!weeks.has(m))weeks.set(m,[]);weeks.get(m).push(k)}
+ const count=(t,f=()=>true)=>Object.keys(posed).filter(k=>posed[k]==t&&f(k)).length;
+ const bonusOpen=days=>RULES.some(([r])=>{if(!$(r+'on').checked)return false;const lo=$(r+'a').value,hi=$(r+'b').value,inP=k=>k.slice(5)>=lo&&k.slice(5)<=hi;
+  return days.some(k=>inP(k)&&count('cp',x=>x.slice(0,4)==k.slice(0,4)&&inP(x))<v(r+'s'))});
+ const list=[...weeks].map(([m,days])=>{const mon=new Date(m+'T00:00Z');return{mon,days,h:nbHol(mon)}}).sort((x,y)=>!!x.h-!!y.h||x.mon-y.mon);
+ for(const{mon,days,h}of list){
+  const week=[0,1,2,3,4,5,6].map(i=>posed[iso(add(mon,i))]).filter(Boolean),has=[...new Set(week)];if(has.length>1)continue;
+  const max=t=>t=='cp'?(h>1?v('j2'):h?v('jf'):v('jn')):Math.round((h>1?v('s2'):h?v('sf'):v('sn'))/v('hj'));
+  const order=has.length?has:(!h||bonusOpen(days))?['cp','rc']:['rc','cp'];
+  const want=t=>Math.min(max(t)-week.length,days.length),open=order.filter(t=>want(t)>0);if(!open.length)continue;
+  const t=open.find(t=>left(t,days[0])>=want(t))||open.find(t=>left(t,days[0])>0);if(!t){short=true;continue}
+  const nb=Math.min(want(t),left(t,days[0]));if(nb<want(t))short=true;
+  for(const k of days.slice(0,nb)){posed[k]=t;added[t]++}}
+ return{...added,short}}
+document.querySelectorAll('[data-f]').forEach(btn=>btn.addEventListener('click',()=>{const[a,b]=btn.dataset.f.split('-').map(Number),r=fillRange(a,b);
+ keep();drawCal();const t=[r.cp?`${r.cp} j de congé`:'',r.rc?`${r.rc*DISPO.hj} h de récup`:''].filter(Boolean).join(' et ');
+ $('calmsg').textContent=(t?`Posé : ${t}.`:'Rien à ajouter.')+(r.short?' Compteurs insuffisants pour compléter toutes les semaines.':'')}));
+
+function checkPlan(){
+ const ret=$('ret').value,weeks=new Map();
+ const count=(t,f=()=>true)=>Object.keys(posed).filter(k=>posed[k]==t&&f(k)).length;
+ const short=m=>fmt(m,{day:'numeric',month:'short',year:'numeric'});
+ for(const k of Object.keys(posed).sort()){const x=new Date(k+'T00:00Z');if(x.getUTCDay()%6==0)continue;const mon=add(x,-((x.getUTCDay()+6)%7)),m=iso(mon);
+  if(!weeks.has(m))weeks.set(m,{mon,days:[]});weeks.get(m).days.push(k)}
+ const info=mon=>{const days=[0,1,2,3,4].map(i=>iso(add(mon,i))),p=days.filter(k=>posed[k]),h=nbHol(mon),types=[...new Set(p.map(k=>posed[k]))],t=types[0]||'rc';
+  const max=t=='cp'?(h>1?v('j2'):h?v('jf'):v('jn')):Math.round((h>1?v('s2'):h?v('sf'):v('sn'))/v('hj'));return{p,h,types,t,max}};
+ const bonus=RULES.flatMap(([r,name])=>{if(!$(r+'on').checked)return[];return['2028','2029'].flatMap(y=>{const lo=y+'-'+$(r+'a').value,hi=y+'-'+$(r+'b').value;if(lo>=ret)return[];
+  return[{name:name+' '+y,c:count('cp',k=>k>=lo&&k<=hi),min:v(r+'s'),g:v(r+'g'),lo,hi}]})});
+ const mixed=[],less=[],more=[],swap=[];let rcLeft=DISPO.h-count('rc')*DISPO.hj;
+ for(const{mon}of weeks.values()){const w=info(mon),d=short(mon);
+  if(w.types.length>1){mixed.push(d);continue}
+  if(w.p.length<w.max)less.push(`${d} (il manque ${w.max-w.p.length} j)`);
+  if(w.p.length>w.max)more.push(`${d} (${w.p.length-w.max} j en trop)`);
+  if(w.h&&w.t=='cp'){const need=Math.round((w.h>1?v('s2'):v('sf'))/v('hj'))*v('hj'),keepsBonus=bonus.every(b=>{const n2=w.p.filter(k=>k>=b.lo&&k<=b.hi).length;return!n2||b.c-n2>=b.min});
+   if(keepsBonus&&need<=rcLeft){swap.push(d);rcLeft-=need}}}
+ let start=null;const last=add(new Date(ret+'T00:00Z'),-1);
+ for(let mon=add(last,-((last.getUTCDay()+6)%7));iso(mon)>='2028-01-01';mon=add(mon,-7)){const w=info(mon),free=[0,1,2,3,4].map(i=>iso(add(mon,i))).filter(k=>k<ret&&!hol(+k.slice(0,4)).has(k));
+  if(!free.every(k=>posed[k])&&!(w.p.length&&w.types.length==1&&w.p.length>=w.max))break;start=mon}
+ const plus=earned().reduce((t,b)=>t+b.g,0),cpLeft=DISPO.cp+plus-count('cp'),hLeft=DISPO.h-count('rc')*DISPO.hj;
+ const early=count('cp',k=>k<'2029')-(DISPO.cp+plus-v('c29')),after=Object.keys(posed).filter(k=>k>=ret).length;
+ const out=[],add_=(ok,title,text)=>out.push({ok,title,text}),list=a=>a.slice(0,6).join(', ')+(a.length>6?` et ${a.length-6} autres`:'');
+ const auto=SC?.list.s1?.date;
+ add_(!!start,'Date de départ de ce planning',(start?fmt(start,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' : absent sans interruption jusqu\'à la retraite.':'La dernière semaine avant la retraite n\'est pas complète : remplissez en remontant depuis la retraite.')+(auto?` Scénario 1 automatique : ${auto}.`:''));
+ add_(cpLeft>=0&&hLeft>=0,'Compteurs',`Il reste ${n(cpLeft)} j de congé et ${n(hLeft)} h de récup.`+(cpLeft<0||hLeft<0?' Vous avez posé plus que disponible.':cpLeft>=v('jn')||hLeft>=v('sn')?' Il reste de quoi poser au moins une semaine.':''));
+ if(early>0)add_(false,'Congés 2029 utilisés trop tôt',`${n(early)} j posés en 2028 ne seront générés qu'en 2029.`);
+ if(after)add_(false,'Après la retraite',`${after} jour(s) posés après la date de retraite, donc perdus.`);
+ if(mixed.length)add_(false,'Semaines mélangeant congé et récup',list(mixed));
+ if(more.length)add_(false,'Jours posés en trop',list(more));
+ if(less.length)add_(false,'Semaines incomplètes',list(less));
+ if(swap.length)add_(false,'Semaines fériées à passer en récup',list(swap));
+ const miss=bonus.filter(b=>b.c<b.min);
+ add_(!miss.length,'Jours bonus',miss.length?miss.map(b=>`${b.name} : encore ${n(b.min-b.c)} j de congé pour +${n(b.g)} j`).join(' · '):'Tous les bonus avant la retraite sont acquis.');
+ return out}
+function showCheck(info,undo){
+ if(!$('ret').value){$('optires').textContent='Saisissez d\'abord la date de retraite dans Réglages.';return}
+ const box=$('optires');box.textContent='';optiSig=JSON.stringify(posed);
+ const rows=Object.keys(posed).length?checkPlan():[{ok:false,title:'Planning vide',text:'Posez d\'abord des jours dans le calendrier.'}];
+ const btn=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn go';b.style.cssText='width:100%;margin:8px 0';b.textContent=label;b.addEventListener('click',fn);box.append(b)};
+ if(info){const p=document.createElement('p');p.style.fontWeight='600';p.textContent=info;box.append(p)}
+ if(undo)btn('Annuler ces corrections',()=>{posed=undo;keep();drawCal();showCheck('Corrections annulées.')});
+ else if(Object.keys(posed).length&&rows.some(r=>!r.ok))btn('Appliquer les corrections',()=>{const r=fixPlan();keep();drawCal();
+  if(r.changed)showCheck(`${r.changed} jour(s) modifié(s). Voici le nouveau bilan.`,r.before);else showCheck('Aucune correction automatique possible : le reste est à décider par vous.')});
+ for(const r of rows){const d=document.createElement('div'),t=document.createElement('strong'),x=document.createElement('div');d.className='card';d.style.margin='8px 0';
+  t.textContent=(r.ok?'✓ ':'⚠ ')+r.title;t.style.color=r.ok?'var(--ok)':'var(--rc)';x.className='sm';x.textContent=r.text;d.append(t,x);box.append(d)}
+ box.scrollIntoView({block:'nearest'})}
+$('opti').addEventListener('click',()=>showCheck());
+$('clear').addEventListener('click',()=>{for(const k in posed)if(inMonth(k))delete posed[k];keep();drawCal();$('calmsg').textContent='Mois effacé.'});
+let SC=null,asked=null;try{SC=JSON.parse(localStorage.getItem(KEY+'-scen'))}catch(_){}
+const values=()=>Object.fromEntries(inputs.map(e=>[e.id,e.type=='checkbox'?e.checked:e.value]));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let ref=null,ready=false,sent='',busy=false,timer=null,touched=false,had=!!SC;
+for(const t of['pointerdown','keydown'])addEventListener(t,e=>{if(e.isTrusted)touched=true},true);
+const say2=(t,ok)=>{$('save').textContent=t;$('save').style.color=ok?'var(--ok)':'var(--rc)'};
+function push(){
+ if(!ready||!(had||touched))return;clearTimeout(timer);
+ if(JSON.stringify(SC)==sent){say2('✓ Enregistré en ligne',true);return}
+ say2('Enregistrement en cours…');
+ timer=setTimeout(async()=>{if(busy){push();return}busy=true;const json=JSON.stringify(SC);
+  try{await ref.set({json});sent=json;busy=false;if(JSON.stringify(SC)==json)say2('✓ Enregistré en ligne',true);else push()}
+  catch(e){busy=false;say2('Non enregistré en ligne. Touchez ici pour réessayer.')}},300)}
+function connect(){say2('✓ Enregistré sur ce téléphone',true)}
+function manualHead(){
+ const ret=new Date($('ret').value+'T00:00Z');if(isNaN(ret))return;
+ const last=add(ret,-1);let start=null,mon=add(last,-((last.getUTCDay()+6)%7));
+ for(;iso(mon)>='2028-01-01';mon=add(mon,-7)){const days=[0,1,2,3,4].map(i=>add(mon,i)).filter(d=>d<ret),p=days.map(iso).filter(k=>posed[k]),h=nbHol(mon),types=new Set(p.map(k=>posed[k]));
+  const free=days.filter(d=>!hol(d.getUTCFullYear()).has(iso(d))).map(iso),max=types.has('cp')?(h>1?v('j2'):h?v('jf'):v('jn')):Math.round((h>1?v('s2'):h?v('sf'):v('sn'))/v('hj'));
+  if(!free.every(k=>posed[k])&&!(types.size==1&&p.length>=max))break;start=mon}
+ const before=start&&Object.keys(posed).some(k=>k<iso(start));
+ $('date').textContent=start?fmt(start,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Pas encore de date';
+ $('sub').textContent=!start?'Posez la dernière semaine avant la retraite, puis remontez.':before?`D'après vos jours posés. La semaine du ${fmt(add(start,-7),{day:'numeric',month:'long',year:'numeric'})} n'est pas complète.`:'D\'après les jours que vous avez posés.';
+ countdown(start)}
+function countdown(first){
+ const now=new Date(),today=D(now.getFullYear(),now.getMonth()+1,now.getDate()),ret=new Date($('ret').value+'T00:00Z'),days=d=>Math.max(0,Math.round((d-today)/864e5));
+ const mois=d=>{if(d<=today)return'';const at=k=>{const y=today.getUTCFullYear(),m=today.getUTCMonth()+k+1;return D(y,m,Math.min(today.getUTCDate(),new Date(Date.UTC(y,m,0)).getUTCDate()))};
+  let k=0;while(at(k+1)<=d)k++;const j=Math.round((d-at(k))/864e5);return[k?k+' mois':'',j?j+(j>1?' jours':' jour'):''].filter(Boolean).join(' et ')};
+ $('count').innerHTML=[['Avant le départ',first],['Avant la retraite',ret]].map(([t,d])=>`<div><span class="sm">${t}</span><strong>${d?n(days(d)):'—'}</strong><span class="sm">jours</span><div class="mois">${d?mois(d):''}</div></div>`).join('')}
+function sync(){
+ if(!SC||!SC.list||!SC.list[SC.active])SC={active:'s1',list:{s1:{name:'Scénario 1'}}};
+ if(!SC.list.s1)SC.list={s1:{name:'Scénario 1',values:values(),posed:{},done:{}},...SC.list};
+ const manual=SC.active!='s1';$('autohome').hidden=manual;if(manual)manualHead();
+ for(const x of Object.values(SC.list))x.values=values();
+ Object.assign(SC.list[SC.active],{values:values(),posed:{...posed},done:{...done},date:$('date').textContent});
+ try{localStorage.setItem(KEY+'-scen',JSON.stringify(SC))}catch(_){}
+ push();
+ $('scen').innerHTML=Object.entries(SC.list).map(([id,x])=>`<div class="row"><label style="display:flex;gap:12px;align-items:center;flex:1;min-width:0"><input type="radio" name="sc" data-s="${id}"${id==SC.active?' checked':''}><span><span class="t">${esc(x.name)}</span><br><span class="sm">${id!='s1'?'Manuel : '+n(Object.values(x.posed||{}).filter(t=>t=='cp').length)+' j de congé et '+n(Object.values(x.posed||{}).filter(t=>t=='rc').length*(+x.values?.hj||12))+' h posés':'Automatique · départ : '+esc(x.date||'—')}</span></span></label>${id!='s1'?`<button type="button" data-del="${id}" style="background:none;border:0;color:#d33;padding:8px">${asked==id?'Confirmer ?':'Supprimer'}</button>`:''}</div>`).join('')}
+function open_(id){
+ const x=SC.list[id];SC.active=id;asked=null;
+ const shared=SC.list.s1?.values||x.values;
+ inputs.forEach(e=>{if(shared&&e.id in shared)e.type=='checkbox'?e.checked=shared[e.id]:e.value=shared[e.id];else if(['anc','chm','frc'].includes(e.id))e.value=0});
+ posed={...x.posed};done={...x.done};month=null;
+ try{localStorage.setItem(KEY,JSON.stringify({...values(),v3:1,v4:1}));localStorage.setItem(KEY+'-jours',JSON.stringify(posed));localStorage.setItem(KEY+'-done',JSON.stringify(done))}catch(_){}
+ render()}
+document.addEventListener('change',e=>{const id=e.target.dataset.s;if(id&&SC.list[id]){e.stopPropagation();open_(id);$('smsg').textContent=`« ${SC.list[id].name} » ouvert.`}});
+$('scen').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;
+ if(asked!=id){asked=id;sync();return}
+ delete SC.list[id];asked=null;if(SC.active==id)open_(Object.keys(SC.list)[0]);else sync();$('smsg').textContent='Scénario supprimé.'});
+$('snew').addEventListener('click',()=>{sync();const id='s'+Date.now(),name=$('sname').value.trim()||'Scénario '+(Object.keys(SC.list).length+1);
+ SC.list[id]={name,values:values(),posed:{},done:{},blank:true};$('sname').value='';open_(id);$('smsg').textContent=`« ${name} » créé en manuel, sans jour posé. Posez vos jours dans Calendrier.`});
+$('sren').addEventListener('click',()=>{const name=$('sname').value.trim();if(!name){$('smsg').textContent='Écrivez d\'abord le nouveau nom.';return}SC.list[SC.active].name=name;$('sname').value='';sync();$('smsg').textContent='Nom modifié.'});
+let orig={},table=[],done={},text='';try{done=JSON.parse(localStorage.getItem(KEY+'-done')||'{}')}catch(_){}
+const NAMES=[['01-01','Jour de l\'an'],['05-01','1er mai'],['05-08','8 mai'],['07-14','14 juillet'],['08-15','15 août'],['11-01','Toussaint'],['11-11','11 novembre'],['12-25','Noël']];
+function holNames(m){const out=[];for(let i=0;i<5;i++){const d=add(m,i),k=iso(d),y=d.getUTCFullYear();if(!hol(y).has(k))continue;const f=NAMES.find(x=>x[0]==k.slice(5)),E=easter(y);
+ out.push(fmt(d,{weekday:'short',day:'numeric'})+' : '+(f?f[1]:k==iso(add(E,1))?'lundi de Pâques':k==iso(add(E,39))?'Ascension':'lundi de Pentecôte'))}return out}
+const weekNo=m=>{const t=add(m,3);return 1+Math.floor((t-D(t.getUTCFullYear(),1,1))/6048e5)};
+function render(){
+ const r=solve();
+ if(!r){$('date').textContent='—';$('sub').textContent='Saisissez la date de retraite et vos compteurs dans Réglages';for(const i of['plan','sum','tot','next','prog','count','adv','years'])$(i).innerHTML='';text='';PLAN={};DISPO={cp:v('cp')+v('c28')+extra()+v('c29'),h:v('rh')+12*v('rtt'),hj:v('hj')||12,first:'2028-01-01',end:$('ret').value};sync();drawCal();return}
+ const first=r.W[r.N-1].m;
+ $('date').textContent=fmt(first,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ let mi=-1;if(r.mix)for(let i=r.N-1;i>=0;i--)if(r.type[i]=='cp'&&!r.res.has(i)&&!r.use.has(i)){mi=i;break}
+ if(r.mix&&mi<0)mi=r.type.lastIndexOf('cp');
+ const bon={},d28=Math.min(v('d28'),v('cp')),an={2028:d28+v('c28'),2029:v('c29')},src={};let cet=v('cp')-d28,autres=extra();orig={};
+ const years={},fin={};{let q=v('c29');for(let i=0;i<r.N&&q>0;i++){if(r.type[i]!='cp'||iso(r.W[i].m)<'2029')continue;fin[i]=Math.min(q,r.W[i].j-(i==mi?r.def:0));q-=fin[i]}}
+ let J=0,H=0,sj=v('cp')+v('c28')+extra(),sh=v('rh')+12*v('rtt'),added=false,ticked=0;const months=[],lines=[['Semaine','Lundi','Vendredi','Congés/CET (j)','Récup/RTT (h)','Solde congés (j)','Solde heures','Détail','Congés pris sur'].join('\t')];
+ const d=x=>fmt(x,{day:'numeric',month:'short'});let firstRow='';
+ for(let i=r.N-1;i>=0;i--){const w=r.W[i],t=r.type[i],k=iso(w.m);
+  let j=t=='cp'?w.j:0,h=t=='rc'?w.h:0;if(i==mi){j-=r.def;h=r.mix*v('hj')}J+=j;H+=h;
+  r.got.forEach(b=>{if(Math.min(...b.p)==i)sj+=b.g});if(!added&&k>='2029'){sj+=r.acq;added=true}sj-=j;sh-=h;
+  const y=k.slice(0,4);r.got.forEach(b=>{if(Math.min(...b.p)==i)bon[b.y]=(bon[b.y]||0)+b.g});
+  let need=j;const parts=[];const take=(dispo,name)=>{const q=Math.min(need,dispo||0);if(q>0){need-=q;src[name]=(src[name]||0)+q;parts.push(`${n(q)} j ${name}`)}return q};
+  if(fin[i])an[2029]-=take(fin[i],'congés 2029');
+  bon[y]=(bon[y]||0)-take(bon[y],'bonus '+y);if(y=='2028')an[y]-=take(an[y],'congés 2028');autres-=take(autres,'ancienneté, chômé, fractionnement');cet-=take(cet,'CET');
+  const from=parts.join(' + ');orig[k]=from;
+  const pills=(j?`<span class="pill cp">Congé ${n(j)} j</span>`:'')+(h?`<span class="pill rc">Récup ${n(h)} h</span>`:'');
+  const hn=holNames(w.m),tag=[hn.length?'':'Pas de jour férié',r.res.has(i)?'Compte pour un bonus':'',r.use.has(i)?'Avec jours bonus':''].filter(Boolean).join(' · ');
+  const badge=hn.length?`<div><span class="pill fe">Férié ${hn.join(' et ')}</span></div>`:'';
+  const label=`Du ${d(w.m)} au ${d(add(w.m,4))}`;
+  const Y=years[k.slice(0,4)]||(years[k.slice(0,4)]={w:0,j:0,h:0});Y.w++;Y.j+=j;Y.h+=h;
+  if(!firstRow&&!done[k])firstRow=`<div class="row"><div><div class="t">${label}</div>${badge}<div class="sm">${tag}</div><div class="sm">${from?'Pris sur : '+from:''}</div></div><div>${pills}</div></div>`;
+  const key=fmt(w.m,{month:'long',year:'numeric'});let M=months[months.length-1];if(!M||M.key!=key)months.push(M={key,rows:'',j:0,h:0,c:0,done:0});
+  M.j+=j;M.h+=h;M.c++;if(done[k]){M.done++;ticked++}
+  M.rows+=`<label class="wk${done[k]?' done':''}"><input type="checkbox" data-w="${k}"${done[k]?' checked':''}><div><div class="t">${label}</div>${badge}<div class="sm">Semaine ${weekNo(w.m)}${tag?' · '+tag:''}</div>${from?`<div class="sm"><b class="cp">Pris sur : ${from}</b></div>`:''}<div class="sm">Reste ${n(sj)} j et ${n(sh)} h</div></div><span class="what">${pills}</span></label>`;
+  lines.push([`S${weekNo(w.m)}`,fmt(w.m),fmt(add(w.m,4)),n(j),n(h),n(sj),n(sh),[hn.length?'Férié '+hn.join(' et '):'',tag].filter(Boolean).join(' · '),from].join('\t'))}
+ text=lines.join('\n');
+ table=lines.map((l,i)=>l.split('\t').map((c,j)=>i&&j>2&&j<7?+c.replace(/\s/g,'').replace(',','.'):c));
+ const open=new Set([...$('plan').querySelectorAll?.('details[open]')||[]].map(e=>e.dataset.m));
+ $('plan').innerHTML=months.map((M,i)=>`<details class="mo" data-m="${M.key}"${(open.size?open.has(M.key):i==0)?' open':''}><summary>${M.key}<span class="sm">${M.done==M.c?'✓ posé':[M.j?n(M.j)+' j':'',M.h?n(M.h)+' h':''].filter(Boolean).join(' · ')} ▾</span></summary>${M.rows}</details>`).join('');
+ $('prog').textContent=`${ticked} sur ${r.N} posées.`;
+ $('sub').textContent=`${r.N} semaines avant la retraite, sans revenir travailler`;
+ const total=J+H/v('hj')*v('jn')*v('hj')/v('sn');
+ $('tot').innerHTML=`<div class="row" style="display:block"><div class="bar" aria-hidden="true"><i style="width:${100*J/total}%;background:var(--cp)"></i><i style="flex:1;background:var(--rc)"></i></div>
+ <div class="key"><span><span class="dot" style="background:var(--cp)"></span>CET et congés</span><b>${n(J)} jours</b></div>
+ ${Object.entries(src).sort().map(([a,q])=>`<div class="key sm"><span>&emsp;dont ${a}</span><span>${n(q)} j</span></div>`).join('')}
+ <div class="key"><span><span class="dot" style="background:var(--rc)"></span>Récup et RTT</span><b>${n(H)} heures</b></div></div>
+ <div class="row sm">Il restera<span>${n(r.left)} j et ${n(v('rh')+12*v('rtt')-H)} h</span></div>`;
+ $('next').innerHTML=firstRow||'<div class="row">Toutes les semaines sont posées ✓</div>';
+ countdown(first);
+ $('adv').innerHTML=`<div class="row" style="display:block"><div class="key"><span>Semaines posées</span><b>${ticked} sur ${r.N}</b></div><div class="bar" aria-hidden="true"><i style="width:${100*ticked/r.N}%;background:var(--ok)"></i></div></div>`;
+ PLAN={};for(let i=0;i<r.N;i++){const w=r.W[i];let q=r.type[i]=='cp'?w.j:Math.round(w.h/v('hj'));for(let d=0;d<5&&q>0;d++){const x=add(w.m,d),k=iso(x);if(hol(x.getUTCFullYear()).has(k))continue;PLAN[k]=r.type[i];q--}}
+ DISPO={cp:v('cp')+v('c28')+extra()+r.acq,h:v('rh')+12*v('rtt'),hj:v('hj'),first:iso(first),end:$('ret').value};drawCal();
+ $('years').innerHTML=Object.entries(years).map(([y,Y])=>`<div class="row"><div><div class="t">${y}</div><div class="sm">${Y.w} semaines</div></div><div style="text-align:right"><span class="pill cp">Congés ${n(Y.j)} j</span> <span class="pill rc">Récup ${n(Y.h)} h</span></div></div>`).join('');
+ $('sum').innerHTML=r.got.map(t=>`<div class="row"><span>${t.n}<br><span class="sm">à poser avant le 31/12/${t.y}</span></span><b>+${n(t.g)} j</b></div>`).join('')||'<div class="row">Aucun bonus</div>';
+ $('warn').textContent=r.a28>0?`Attention : ${n(r.a28)} j de 2028 ne tiennent pas avant le 31/12/2028 (à mettre au CET ou à poser avant le départ).`:'';
+ sync();
+}
+document.querySelector('nav').addEventListener('click',e=>{const t=e.target.dataset.t;if(t==null)return;for(let i=0;i<4;i++){$('t'+i).hidden=i!=t;document.querySelector(`[data-t="${i}"]`).setAttribute('aria-selected',i==t)}scrollTo(0,0)});
+$('plan').addEventListener('change',e=>{const k=e.target.dataset.w;if(!k)return;done[k]=e.target.checked;try{localStorage.setItem(KEY+'-done',JSON.stringify(done))}catch(_){}render()});
+const say=t=>document.querySelectorAll('.msg').forEach(e=>e.textContent=t);
+const dl={async save({filename,data}){const f=new File([data],filename,{type:'application/octet-stream'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name=='AbortError')throw{code:'declined'};throw e}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove()}};
+document.querySelectorAll('.xl').forEach(b=>b.addEventListener('click',async()=>{
+ if(!dl||!window.XLSX){say('Fichier impossible ici. Utilisez « Copier le tableau » en bas du planning.');return}
+ try{const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(table);ws['!cols']=[8,18,18,14,14,16,14,70,30].map(wch=>({wch}));XLSX.utils.book_append_sheet(wb,ws,'Planning');
+  const res=[['Date de départ',$('date').textContent],['Retraite',$('ret').value],['CET (j)',v('cp')],['Congés 2028 (j)',v('c28')],['Congés 2029 (j)',v('c29')],['Ancienneté (j)',v('anc')],['Jours chômés (j)',v('chm')],['Fractionnement (j)',v('frc')],['Récup (h)',v('rh')],['RTT (j de 12 h)',v('rtt')]];
+  const ws2=XLSX.utils.aoa_to_sheet(res);ws2['!cols']=[{wch:24},{wch:32}];XLSX.utils.book_append_sheet(wb,ws2,'Résumé');
+  await dl.save({filename:'Depart_retraite.xlsx',data:XLSX.write(wb,{bookType:'xlsx',type:'array'})});say('Fichier Excel créé.')}
+ catch(e){say(e&&e.code=='declined'?'Enregistrement annulé.':'Le fichier n\'a pas pu être enregistré. Utilisez « Copier le tableau ».')}}));
+$('copy').addEventListener('click',()=>{const b=$('copy');Promise.resolve().then(()=>navigator.clipboard.writeText(text)).then(()=>b.textContent='Tableau copié',()=>b.textContent='Copie impossible ici')});
+document.addEventListener('input',ev=>{if(ev.target.dataset.w||ev.target.dataset.s||ev.target.id=='sname')return;try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(inputs.map(e=>[e.id,e.type=='checkbox'?e.checked:e.value]).concat([['v3',1],['v4',1]]))))}catch(_){}render()});
+if(SC?.list?.s1?.values)inputs.forEach(e=>{const s=SC.list.s1.values;if(e.id in s)e.type=='checkbox'?e.checked=s[e.id]:e.value=s[e.id]});
+render();
+$('save').addEventListener('click',()=>{if(!ready)connect();else push()});
+connect();
+
+{const box=document.createElement('div');box.innerHTML='<h2>Sauvegarde</h2><button type="button" class="btn go" style="width:100%;margin:8px 0" id="bexp">Exporter mes données</button><label class="sm" style="display:block;margin:8px 0">Importer une sauvegarde<br><input type="file" id="bimp" data-s="1" accept=".json,application/json" style="width:100%"></label><p class="sm" id="bmsg" role="status"></p>';$('t2').append(box);
+ $('bexp').addEventListener('click',()=>dl.save({filename:'sauvegarde-retraite.json',data:JSON.stringify(SC)}).catch(()=>{}));
+ $('bimp').addEventListener('change',async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!d.list?.s1)throw 0;if(!d.list[d.active])d.active='s1';const x=d.list[d.active];
+  localStorage.setItem(KEY+'-scen',JSON.stringify(d));localStorage.setItem(KEY,JSON.stringify({...d.list.s1.values,v3:1,v4:1}));localStorage.setItem(KEY+'-jours',JSON.stringify(x.posed||{}));localStorage.setItem(KEY+'-done',JSON.stringify(x.done||{}));location.reload()}
+  catch(_){$('bmsg').textContent='Ce fichier ne peut pas être importé.'}})}
+</script></body></html>
