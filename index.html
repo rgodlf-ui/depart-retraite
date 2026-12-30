@@ -83,10 +83,10 @@ details.adv>summary{padding:14px 2px;color:var(--acc);font-weight:600}
 <label class="row"><span>Date de la retraite</span><input type="date" id="ret" value=""></label>
 </div>
 <h2>Mes compteurs</h2><div class="card">
-<label class="row"><span>CET<br><span class="sm">en jours</span></span><input type="number" id="cp" value="0" inputmode="decimal"></label>
-<label class="row"><span>Dont congés 2028 compris dans le CET<br><span class="sm">en jours</span></span><input type="number" id="d28" value="0" inputmode="decimal"></label>
-<label class="row"><span>Congés annuels 2028<br><span class="sm">en plus du CET</span></span><input type="number" id="c28" value="0" inputmode="decimal"></label>
-<label class="row"><span>Congés générés en 2029<br><span class="sm">en jours</span></span><input type="number" id="c29" value="0" inputmode="decimal"></label>
+<label class="row"><span>CET<br><span class="sm">en jours, sans les congés 2028</span></span><input type="number" id="cp" value="0" inputmode="decimal"></label>
+<input type="number" id="d28" value="0" hidden>
+<label class="row"><span>Congés annuels 2028<br><span class="sm">en jours, ajoutés au CET</span></span><input type="number" id="c28" value="0" inputmode="decimal"></label>
+<label class="row"><span>Congés générés en 2029<br><span class="sm">calculés d'après la date de retraite, modifiables</span></span><input type="number" id="c29" value="0" inputmode="decimal"></label>
 <label class="row"><span>Jours d'ancienneté<br><span class="sm">total en jours avant la retraite</span></span><input type="number" id="anc" value="0" inputmode="decimal"></label>
 <label class="row"><span>Jours chômés<br><span class="sm">total en jours avant la retraite</span></span><input type="number" id="chm" value="0" inputmode="decimal"></label>
 <label class="row"><span>Jours de fractionnement<br><span class="sm">total en jours avant la retraite</span></span><input type="number" id="frc" value="0" inputmode="decimal"></label>
@@ -120,7 +120,12 @@ function easter(y){const a=y%19,b=y/100|0,c=y%100,d=b/4|0,e=b%4,g=(8*b+13)/25|0,
 const HC={};function hol(y){return HC[y]||(HC[y]=new Set([D(y,1,1),add(easter(y),1),D(y,5,1),D(y,5,8),add(easter(y),39),add(easter(y),50),D(y,7,14),D(y,8,15),D(y,11,1),D(y,11,11),D(y,12,25)].map(iso)))}
 const nbHol=m=>[0,1,2,3,4].filter(i=>{const d=add(m,i);return hol(d.getUTCFullYear()).has(iso(d))}).length;
 const v=i=>Math.max(0,parseFloat($(i).value)||0);
+// anciens réglages : les congés 2028 compris dans le CET passent dans leur propre case
+function split28(){const d=Math.min(v('d28'),v('cp'));if(!d)return;$('cp').value=v('cp')-d;$('c28').value=v('c28')+d;$('d28').value=0}
 const extra=()=>v('anc')+v('chm')+v('frc');
+// 25 j par an, au prorata de 2029 avant la retraite, arrondi au demi-jour
+$('ret').addEventListener('input',()=>{const r=new Date($('ret').value+'T00:00Z');if(r.getUTCFullYear()!=2029)return;
+ const m=r.getUTCMonth()+(r.getUTCDate()-1)/new Date(Date.UTC(2029,r.getUTCMonth()+1,0)).getUTCDate();$('c29').value=Math.round(m*25/12*2)/2});
 function solve(){
  const ret=new Date($('ret').value+'T00:00Z');if(isNaN(ret))return null;
  let last=add(ret,-1);last=add(last,-((last.getUTCDay()+6)%7));
@@ -339,7 +344,7 @@ function open_(id){
  const x=SC.list[id];SC.active=id;asked=null;
  const shared=SC.list.s1?.values||x.values;
  inputs.forEach(e=>{if(shared&&e.id in shared)e.type=='checkbox'?e.checked=shared[e.id]:e.value=shared[e.id];else if(['anc','chm','frc'].includes(e.id))e.value=0});
- posed={...x.posed};done={...x.done};month=null;
+ split28();posed={...x.posed};done={...x.done};month=null;
  try{localStorage.setItem(KEY,JSON.stringify({...values(),v3:1,v4:1}));localStorage.setItem(KEY+'-jours',JSON.stringify(posed));localStorage.setItem(KEY+'-done',JSON.stringify(done))}catch(_){}
  render()}
 document.addEventListener('change',e=>{const id=e.target.dataset.s;if(id&&SC.list[id]){e.stopPropagation();open_(id);$('smsg').textContent=`« ${SC.list[id].name} » ouvert.`}});
@@ -421,6 +426,7 @@ document.querySelectorAll('.xl').forEach(b=>b.addEventListener('click',async()=>
 $('copy').addEventListener('click',()=>{const b=$('copy');Promise.resolve().then(()=>navigator.clipboard.writeText(text)).then(()=>b.textContent='Tableau copié',()=>b.textContent='Copie impossible ici')});
 document.addEventListener('input',ev=>{if(ev.target.dataset.w||ev.target.dataset.s||ev.target.id=='sname')return;try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(inputs.map(e=>[e.id,e.type=='checkbox'?e.checked:e.value]).concat([['v3',1],['v4',1]]))))}catch(_){}render()});
 if(SC?.list?.s1?.values)inputs.forEach(e=>{const s=SC.list.s1.values;if(e.id in s)e.type=='checkbox'?e.checked=s[e.id]:e.value=s[e.id]});
+split28();
 render();
 $('save').addEventListener('click',()=>{if(!ready)connect();else push()});
 connect();
